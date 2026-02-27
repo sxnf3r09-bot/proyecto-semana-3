@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plataforma Fintech</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+--bg1:#0f172a;
+--bg2:#1e293b;
+--primary:#3b82f6;
+--success:#22c55e;
+--danger:#ef4444;
+--glass:rgba(255,255,255,0.07);
+}
+
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,var(--bg1),var(--bg2));
+color:white;
+overflow-x:hidden;
+}
+
+header{
+padding:20px;
+text-align:center;
+font-size:28px;
+font-weight:bold;
+letter-spacing:2px;
+background:rgba(0,0,0,0.3);
+backdrop-filter:blur(10px);
+}
+
+nav{
+display:flex;
+justify-content:center;
+gap:15px;
+padding:15px;
+flex-wrap:wrap;
+}
+
+nav button{
+background:var(--primary);
+border:none;
+padding:10px 20px;
+border-radius:30px;
+color:white;
+cursor:pointer;
+transition:0.3s;
+font-weight:bold;
+}
+
+nav button:hover{
+transform:scale(1.1);
+}
+
+section{
+display:none;
+padding:30px;
+max-width:1100px;
+margin:auto;
+animation:fade 0.4s ease-in-out;
+}
+
+.active{display:block}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(15px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+.card{
+background:var(--glass);
+backdrop-filter:blur(15px);
+padding:20px;
+border-radius:20px;
+margin-top:20px;
+position:relative;
+transition:0.3s;
+border:1px solid rgba(255,255,255,0.1);
+}
+
+.card:hover{
+transform:translateY(-5px) scale(1.02);
+}
+
+input,select{
+padding:10px;
+width:100%;
+margin:5px 0;
+border-radius:10px;
+border:none;
+outline:none;
+}
+
+button.action{
+background:var(--success);
+border:none;
+padding:10px;
+border-radius:10px;
+width:100%;
+cursor:pointer;
+font-weight:bold;
+transition:0.3s;
+}
+
+button.action:hover{
+transform:scale(1.05);
+}
+
+.delete{
+position:absolute;
+top:10px;
+right:10px;
+background:var(--danger);
+border:none;
+border-radius:50%;
+width:28px;
+height:28px;
+cursor:pointer;
+color:white;
+}
+
+.progress{
+background:#334155;
+border-radius:20px;
+overflow:hidden;
+margin-top:10px;
+height:15px;
+}
+
+.progress div{
+height:100%;
+background:linear-gradient(90deg,#22c55e,#4ade80);
+transition:width 0.6s ease;
+}
+
+.stats-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:20px;
+}
+
+.stat{
+background:var(--glass);
+padding:20px;
+border-radius:20px;
+text-align:center;
+}
+
+.stat h2{
+margin:0;
+font-size:28px;
+color:#4ade80;
+}
+
+.badge{
+position:absolute;
+bottom:10px;
+right:10px;
+font-size:12px;
+background:gold;
+color:black;
+padding:3px 8px;
+border-radius:20px;
+}
+
+canvas{
+background:var(--glass);
+border-radius:20px;
+padding:20px;
+margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<header> Plataforma FinTech </header>
+
+<nav>
+<button onclick="show('metas')">Metas</button>
+<button onclick="show('usuarios')">Usuarios</button>
+<button onclick="show('movimientos')">Movimientos</button>
+<button onclick="show('dashboard')">Dashboard</button>
+</nav>
+
+<section id="metas" class="active">
+<h2>Crear Meta</h2>
+<input type="text" id="metaNombre" placeholder="Nombre">
+<input type="number" id="metaMonto" placeholder="Monto objetivo">
+<button class="action" onclick="crearMeta()">Crear Meta</button>
+<div id="listaMetas"></div>
+</section>
+
+<section id="usuarios">
+<h2>Crear Usuario</h2>
+<input type="text" id="usuarioNombre" placeholder="Nombre">
+<input type="email" id="usuarioEmail" placeholder="Email">
+<button class="action" onclick="crearUsuario()">Crear Usuario</button>
+<div id="listaUsuarios"></div>
+</section>
+
+<section id="movimientos">
+<h2>Registrar Movimiento</h2>
+<select id="metaSeleccionada"></select>
+<select id="tipoMovimiento">
+<option value="Ahorro">Ahorro</option>
+<option value="Retiro">Retiro</option>
+</select>
+<input type="number" id="movimientoMonto" placeholder="Monto">
+<button class="action" onclick="registrarMovimiento()">Registrar</button>
+<div id="listaMovimientos"></div>
+</section>
+
+<section id="dashboard">
+<h2>📊 Dashboard</h2>
+<div class="stats-grid">
+<div class="stat"><h2 id="statMetas">0</h2>Metas</div>
+<div class="stat"><h2 id="statUsuarios">0</h2>Usuarios</div>
+<div class="stat"><h2 id="statTotal">$0</h2>Total Ahorrado</div>
+<div class="stat"><h2 id="statMovimientos">0</h2>Movimientos</div>
+</div>
+<canvas id="grafico"></canvas>
+</section>
+
+<script>
+let metas=JSON.parse(localStorage.getItem("metas"))||[];
+let usuarios=JSON.parse(localStorage.getItem("usuarios"))||[];
+let movimientos=JSON.parse(localStorage.getItem("movimientos"))||[];
+
+function save(){
+localStorage.setItem("metas",JSON.stringify(metas));
+localStorage.setItem("usuarios",JSON.stringify(usuarios));
+localStorage.setItem("movimientos",JSON.stringify(movimientos));
+}
+
+function show(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function crearMeta(){
+let n=metaNombre.value;
+let m=parseFloat(metaMonto.value);
+if(!n||!m)return alert("Completa campos");
+metas.push({nombre:n,monto:m,actual:0});
+metaNombre.value="";metaMonto.value="";
+save();render();
+}
+
+function crearUsuario(){
+let n=usuarioNombre.value;
+let e=usuarioEmail.value;
+if(!n||!e)return alert("Completa campos");
+usuarios.push({nombre:n,email:e});
+usuarioNombre.value="";usuarioEmail.value="";
+save();render();
+}
+
+function registrarMovimiento(){
+let idx=metaSeleccionada.value;
+if(idx==="")return alert("Selecciona meta");
+let tipo=tipoMovimiento.value;
+let monto=parseFloat(movimientoMonto.value);
+if(!monto)return alert("Ingresa monto");
+
+if(tipo==="Ahorro")metas[idx].actual+=monto;
+else metas[idx].actual=Math.max(0,metas[idx].actual-monto);
+
+movimientos.push({meta:metas[idx].nombre,tipo,monto});
+movimientoMonto.value="";
+save();render();
+}
+
+function eliminarMeta(i){metas.splice(i,1);save();render();}
+function eliminarUsuario(i){usuarios.splice(i,1);save();render();}
+
+function render(){
+listaMetas.innerHTML="";
+metaSeleccionada.innerHTML="<option value=''>Selecciona meta</option>";
+
+metas.forEach((m,i)=>{
+let p=Math.min((m.actual/m.monto)*100,100);
+listaMetas.innerHTML+=`
+<div class="card">
+<button class="delete" onclick="eliminarMeta(${i})">×</button>
+<h3>${m.nombre}</h3>
+Objetivo: $${m.monto}<br>
+Actual: $${m.actual}
+<div class="progress"><div style="width:${p}%"></div></div>
+${p==100?'<div class="badge">🏆 COMPLETADA</div>':''}
+</div>`;
+metaSeleccionada.innerHTML+=`<option value="${i}">${m.nombre}</option>`;
+});
+
+listaUsuarios.innerHTML="";
+usuarios.forEach((u,i)=>{
+listaUsuarios.innerHTML+=`
+<div class="card">
+<button class="delete" onclick="eliminarUsuario(${i})">×</button>
+${u.nombre}<br>${u.email}
+</div>`;
+});
+
+listaMovimientos.innerHTML="";
+movimientos.forEach(m=>{
+listaMovimientos.innerHTML+=`
+<div class="card">
+${m.meta} | ${m.tipo} - $${m.monto}
+</div>`;
+});
+
+statMetas.innerText=metas.length;
+statUsuarios.innerText=usuarios.length;
+statMovimientos.innerText=movimientos.length;
+let total=metas.reduce((s,m)=>s+m.actual,0);
+statTotal.innerText="$"+total;
+
+actualizarGrafico();
+}
+
+let chart;
+function actualizarGrafico(){
+let ctx=document.getElementById("grafico").getContext("2d");
+if(chart)chart.destroy();
+chart=new Chart(ctx,{
+type:"doughnut",
+data:{
+labels:metas.map(m=>m.nombre),
+datasets:[{
+data:metas.map(m=>m.actual),
+}]
+},
+options:{
+plugins:{legend:{labels:{color:"white"}}}
+}
+});
+}
+
+render();
+</script>
+
+</body>
+</html>

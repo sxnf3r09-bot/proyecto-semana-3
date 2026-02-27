@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Usuarios - SmartSave</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="navbar">
+    <a href="index.html">Metas</a>
+    <a href="usuarios.html">Usuarios</a>
+    <a href="transacciones.html">Movimientos</a>
+    <a href="estadisticas.html">Estadísticas</a>
+</div>
+
+<h1>👤 Gestión de Usuarios</h1>
+
+<input type="text" id="nombreUsuario" placeholder="Nombre completo">
+<input type="email" id="emailUsuario" placeholder="Correo electrónico">
+
+<button onclick="crearUsuario()">Registrar Usuario</button>
+
+<div id="listaUsuarios"></div>
+
+<script src="app.js" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💳 Movimientos | SmartSave</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="navbar">
+  <a href="index.html">🎯 Metas</a>
+  <a href="usuarios.html">👤 Usuarios</a>
+  <a href="transacciones.html">💳 Movimientos</a>
+  <a href="estadisticas.html">📊 Estadísticas</a>
+</div>
+
+<div class="app-container">
+
+  <header class="header">
+    <h1>💳 Movimientos Financieros</h1>
+    <p class="subtitle">Registra ahorros y retiros de forma automática</p>
+  </header>
+
+  <div class="panel-header">
+    <input id="tipoMovimiento" placeholder="Tipo (Ahorro / Retiro)">
+    <input id="monto" type="number" placeholder="Monto">
+    <input id="descripcion" placeholder="Descripción">
+
+    <button class="btn btn-primary" onclick="registrarMovimiento()">
+      Registrar Movimiento
+    </button>
+  </div>
+
+  <div id="listaMovimientos" class="items-grid"></div>
+
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
